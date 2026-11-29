@@ -44,3 +44,36 @@ for k in [1, 3, 5, 7, 11, 15, 21, 31]:
 k_choisi = 11
 modele_final = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k_choisi))
 modele_final.fit(X, y)
+
+#  Q6 - Priorisation des 30 clients a rappeler par mois via predict_proba
+df_score = df.copy()
+df_score["proba_arret"] = modele_final.predict_proba(X)[:, 1]
+df_score["arret_reel"] = y
+# On classe par probabilite de depart decroissante, puis par panier moyen decroissant
+
+top_30 = df_score.sort_values(
+    by=["proba_arret", "panier_moyen_eur"], ascending=[False, False]
+).head(30)
+
+nb_arrets_capte = int(top_30["arret_reel"].sum())
+total_arrets = int(y.sum())
+
+print(f"\n--- Q6 : Top 30 clients a rappeler par mois (k={k_choisi}) ---")
+print(
+    top_30[
+        [
+            "client_id",
+            "type_client",
+            "anciennete_mois",
+            "commandes_par_semaine",
+            "panier_moyen_eur",
+            "proba_arret",
+            "a_arrete",
+        ]
+    ].to_string(index=False)
+)
+print(
+    f"\nClients ayant reellement arrete captures dans le Top 30 : "
+    f"{nb_arrets_capte} / {total_arrets} ({nb_arrets_capte / total_arrets * 100:.1f}%)"
+)
+print(f"Panier moyen du Top 30 : {top_30['panier_moyen_eur'].mean():.2f} EUR")
