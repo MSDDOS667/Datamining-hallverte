@@ -84,3 +84,23 @@ rmse_produits = mean_squared_error(y_te, predictions) ** 0.5
 r2_produits = r2_score(y_te, predictions)
 print("\nRMSE des modeles par produit :", rmse_produits, "kg")
 print("R2 des modeles par produit :", r2_produits)
+
+
+# Fonction de prediction du volume commande
+def predire_volume(client_id, produit, prix):
+
+    client = clients[clients["client_id"] == client_id]
+    if client.shape[0] == 0 or produit not in modeles or prix <= 0:
+        return "Informations invalides"
+    X_client = client[["panier_moyen_eur", "commandes_par_semaine"]].copy()
+    X_client["prix_kg_eur"] = prix
+    volume = modeles[produit].predict(X_client)
+    return max(0, volume[0])
+
+# Prediction pour tous les produits d'un client
+client_id = input("Identifiant du client : ")
+
+for produit in modeles:
+    prix = donnees_tr[donnees_tr["produit"] == produit]["prix_kg_eur"].median()
+    volume = predire_volume(client_id, produit, prix)
+    print(produit, ":", volume, "kg")
