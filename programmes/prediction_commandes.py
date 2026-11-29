@@ -53,3 +53,34 @@ print("\nRMSE de la regression lineaire :", rmse_modele, "kg")
 # Calcul du coefficient de determination
 r2 = r2_score(y_te, y_pred)
 print("Coefficient de determination R2 :", r2)
+
+
+# Separation des donnees completes
+donnees_tr, donnees_te = train_test_split(donnees, test_size=0.3, random_state=42)
+
+# Creation des modeles par produit
+modeles = {}
+
+for produit in donnees_tr["produit"].unique():
+    donnees_produit = donnees_tr[donnees_tr["produit"] == produit]
+    X_produit = donnees_produit[["panier_moyen_eur", "commandes_par_semaine", "prix_kg_eur"]]
+    y_produit = donnees_produit["volume_kg"]
+    modele_produit = LinearRegression()
+    modele_produit.fit(X_produit, y_produit)
+    modeles[produit] = modele_produit
+    print("Modele entraine pour :", produit)
+
+
+# Predictions par produit
+predictions = pd.Series(index=donnees_te.index, dtype=float)
+
+for produit in donnees_te["produit"].unique():
+    test_produit = donnees_te[donnees_te["produit"] == produit]
+    X_test_produit = test_produit[["panier_moyen_eur", "commandes_par_semaine", "prix_kg_eur"]]
+    predictions.loc[test_produit.index] = modeles[produit].predict(X_test_produit)
+
+# Evaluation globale
+rmse_produits = mean_squared_error(y_te, predictions) ** 0.5
+r2_produits = r2_score(y_te, predictions)
+print("\nRMSE des modeles par produit :", rmse_produits, "kg")
+print("R2 des modeles par produit :", r2_produits)
