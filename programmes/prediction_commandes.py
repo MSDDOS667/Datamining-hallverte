@@ -1,12 +1,14 @@
 import pandas as pd
+import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error
 from sklearn.linear_model import LinearRegression
-from sklearn.metrics import mean_squared_error, r2_score
+from sklearn.metrics import r2_score
 
 
 
 
+# Question 3:
 clients = pd.read_csv("data/nettoyees/clients_valides.csv")
 commandes = pd.read_csv("data/nettoyees/commandes.csv")
 print(clients.head())
@@ -79,6 +81,8 @@ for produit in donnees_te["produit"].unique():
     X_test_produit = test_produit[["panier_moyen_eur", "commandes_par_semaine", "prix_kg_eur"]]
     predictions.loc[test_produit.index] = modeles[produit].predict(X_test_produit)
 
+predictions = predictions.clip(lower=0)
+
 # Evaluation globale
 rmse_produits = mean_squared_error(y_te, predictions) ** 0.5
 r2_produits = r2_score(y_te, predictions)
@@ -104,3 +108,34 @@ for produit in modeles:
     prix = donnees_tr[donnees_tr["produit"] == produit]["prix_kg_eur"].median()
     volume = predire_volume(client_id, produit, prix)
     print(produit, ":", volume, "kg")
+
+
+
+
+# QUESTION 4: 
+# Evaluation des predictions par produit
+
+produits = []
+rmse_relatives = []
+for produit in donnees_te["produit"].unique():
+    test_produit = donnees_te[donnees_te["produit"] == produit]
+    y_reel = test_produit["volume_kg"]
+    y_estime = predictions.loc[test_produit.index]
+    rmse = mean_squared_error(y_reel, y_estime) ** 0.5
+    rmse_relative = (rmse / y_reel.mean()) * 100
+    erreur_moyenne = (y_estime - y_reel).mean()
+    produits.append(produit)
+    rmse_relatives.append(rmse_relative)
+    print("\nProduit :", produit)
+    print("RMSE :", rmse, "kg")
+    print("RMSE relative :", rmse_relative, "%")
+    print("Erreur moyenne :", erreur_moyenne, "kg")
+
+# Graphique de la fiabilite par produit
+plt.bar(produits, rmse_relatives)
+plt.title("RMSE relative par produit")
+plt.xlabel("Produit")
+plt.ylabel("RMSE relative (%)")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.show()
