@@ -84,10 +84,10 @@ print("Dimensions commandes avec delai :", commandes_delais.shape)
 
 
 # Verification des unites par produit
-print("\nVERIFICATION DES UNITES:")
-print(commandes.groupby("produit")["prix_kg_eur"].median())
-print(commandes.groupby("produit")["volume_kg"].median())
-
+print("\nVERIFICATION DES ECHELLES DE PRIX:")
+print(commandes.groupby("produit")["prix_kg_eur"].describe())
+print("\nVERIFICATION DES ECHELLES DE VOLUME:")
+print(commandes.groupby("produit")["volume_kg"].describe())
 
 # Verification des unites des clients
 print("\nVERIFICATION DES UNITES CLIENTS:")
