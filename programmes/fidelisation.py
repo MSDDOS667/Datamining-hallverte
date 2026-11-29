@@ -39,3 +39,8 @@ for k in [1, 3, 5, 7, 11, 15, 21, 31]:
         f"k={k:2d} | Exactitude moy={acc_scores.mean():.3f} (std={acc_scores.std():.3f}) "
         f"| Rappel (detection oui)={rec_scores.mean():.3f}"
     )
+
+# choix d'un k equilibre 
+k_choisi = 11
+modele_final = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k_choisi))
+modele_final.fit(X, y)
