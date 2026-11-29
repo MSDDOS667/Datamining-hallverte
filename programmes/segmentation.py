@@ -37,3 +37,23 @@ modele = KMeans(n_clusters=5, n_init=10, random_state=42)
 clients["cluster"] = modele.fit_predict(X_standard)
 print("\nNombre de clients par cluster :")
 print(clients["cluster"].value_counts().sort_index())
+
+
+
+# Caracteristiques des clusters
+profils = clients.groupby("cluster")[colonnes].mean()
+print("\nCARACTERISTIQUES DES CLUSTERS:")
+print(profils)
+
+
+
+
+
+
+# Question 8: 
+clients["ca_semaine"] = clients["panier_moyen_eur"] * clients["commandes_par_semaine"]
+clients["depart"] = (clients["a_arrete"] == "oui").astype(int)
+print("\nCHIFFRE D'AFFAIRES HEBDOMADAIRE MOYEN PAR CLUSTER:")
+print(clients.groupby("cluster")["ca_semaine"].mean())
+print("\nTAUX DE DEPART PAR CLUSTER (%):")
+print(clients.groupby("cluster")["depart"].mean() * 100)
