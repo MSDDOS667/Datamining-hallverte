@@ -20,18 +20,21 @@ donnees = commandes.merge(clients, on="client_id")
 print(donnees.head())
 
 
-# Correlations
+# Separation des donnees completes
+donnees_tr, donnees_te = train_test_split(donnees, test_size=0.3, random_state=42)
+
+
+# Correlations sur les donnees d'entrainement
 colonnes = ["panier_moyen_eur", "commandes_par_semaine", "prix_kg_eur", "anciennete_mois", "distance_livraison_km", "volume_kg"]
 print("\nCORRELATIONS AVEC LE VOLUME COMMANDE:")
-print(donnees[colonnes].corr()["volume_kg"])
+print(donnees_tr[colonnes].corr()["volume_kg"])
 
 
 # Definition des variables explicatives et de la cible
-X = donnees[["panier_moyen_eur", "commandes_par_semaine", "prix_kg_eur"]]
-y = donnees["volume_kg"]
-
-# Separation des donnees
-X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=42)
+X_tr = donnees_tr[["panier_moyen_eur", "commandes_par_semaine", "prix_kg_eur"]]
+X_te = donnees_te[["panier_moyen_eur", "commandes_par_semaine", "prix_kg_eur"]]
+y_tr = donnees_tr["volume_kg"]
+y_te = donnees_te["volume_kg"]
 
 
 # Modele de reference
@@ -57,8 +60,6 @@ r2 = r2_score(y_te, y_pred)
 print("Coefficient de determination R2 :", r2)
 
 
-# Separation des donnees completes
-donnees_tr, donnees_te = train_test_split(donnees, test_size=0.3, random_state=42)
 
 # Creation des modeles par produit
 modeles = {}
@@ -103,11 +104,17 @@ def predire_volume(client_id, produit, prix):
 
 # Prediction pour tous les produits d'un client
 client_id = input("Identifiant du client : ")
+client = clients[clients["client_id"] == client_id]
 
-for produit in modeles:
-    prix = donnees_tr[donnees_tr["produit"] == produit]["prix_kg_eur"].median()
-    volume = predire_volume(client_id, produit, prix)
-    print(produit, ":", volume, "kg")
+if client.shape[0] == 0:
+    print("Client introuvable")
+elif client["a_arrete"].iloc[0] == "oui":
+    print("Ce client a arrete de commander")
+else:
+    for produit in modeles:
+     prix = donnees_tr[donnees_tr["produit"] == produit]["prix_kg_eur"].median()
+     volume = predire_volume(client_id, produit, prix)
+     print(produit, ":", volume, "kg")
 
 
 
