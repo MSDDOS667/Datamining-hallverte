@@ -171,3 +171,29 @@ print("\nNombre de petits clients :", petits_clients.shape[0])
 print("Nombre de gros clients :", gros_clients.shape[0])
 
 
+# Comparaison des petits et des gros clients
+colonnes = ["panier_moyen_eur", "ca_semaine", "commandes_par_semaine", "distance_livraison_km"]
+ 
+print("\nSTATISTIQUES DES PETITS CLIENTS:")
+print(petits_clients[colonnes].mean())
+print("\nSTATISTIQUES DES GROS CLIENTS:")
+print(gros_clients[colonnes].mean())
+
+
+# Estimation des distances hebdomadaires
+distance_petits = (petits_clients["distance_livraison_km"] * petits_clients["commandes_par_semaine"]).sum()
+distance_gros = (gros_clients["distance_livraison_km"] * gros_clients["commandes_par_semaine"]).sum()
+
+# Calcul du chiffre d'affaires par kilometre
+ca_km_petits = petits_clients["ca_semaine"].sum() / distance_petits
+ca_km_gros = gros_clients["ca_semaine"].sum() / distance_gros
+
+print("\nCA par km des petits clients :", ca_km_petits, "euros/km")
+print("CA par km des gros clients :", ca_km_gros, "euros/km")
+
+
+# Comparaison du chiffre d'affaires par kilometre
+plt.bar(["Petits clients", "Gros clients"], [ca_km_petits, ca_km_gros])
+plt.title("Comparaison du chiffre d'affaires par kilometre")
+plt.ylabel("Chiffre d'affaires (euros/km)")
+plt.show()
