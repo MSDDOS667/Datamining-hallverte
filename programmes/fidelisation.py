@@ -26,3 +26,16 @@ print("Effectif total clients_valides :", len(df))
 print("Repartition a_arrete (0=non, 1=oui) :", y.value_counts().to_dict())
 print("\nMoyennes selon a_arrete :")
 print(df.groupby(cible)[features].mean().round(2))
+
+#question 5 evaluation par validation croisée stratifiée
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+print("\n--- Q5 : Recherche du meilleur k en validation croisee (5 plis) ---")
+for k in [1, 3, 5, 7, 11, 15, 21, 31]:
+    modele = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k))
+    acc_scores = cross_val_score(modele, X, y, cv=cv, scoring="accuracy")
+    rec_scores = cross_val_score(modele, X, y, cv=cv, scoring="recall")
+    print(
+        f"k={k:2d} | Exactitude moy={acc_scores.mean():.3f} (std={acc_scores.std():.3f}) "
+        f"| Rappel (detection oui)={rec_scores.mean():.3f}"
+    )
