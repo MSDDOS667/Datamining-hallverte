@@ -49,3 +49,52 @@ plt.ylabel("Taux d'invendus (%)")
 plt.xticks(rotation=45)
 plt.tight_layout()
 plt.show()
+
+
+# Analyse des invendus par client
+volume_client = commandes.groupby("client_id")["volume_kg"].sum()
+invendus_client = commandes.groupby("client_id")["invendu_kg"].sum()
+taux_client = (invendus_client / volume_client) * 100
+
+print("\nLES 10 CLIENTS AVEC LE PLUS D'INVENDUS:")
+print(invendus_client.sort_values(ascending=False).head(10))
+print("\nLES 10 CLIENTS AVEC LE TAUX D'INVENDUS LE PLUS ELEVE:")
+print(taux_client.sort_values(ascending=False).head(10))
+
+
+# Part des invendus des 10 premiers clients par rapport au total
+invendus_top10 = invendus_client.sort_values(ascending=False).head(10).sum()
+part_top10 = (invendus_top10 / invendus_total) * 100
+
+print("\nInvendus des 10 premiers clients :", invendus_top10, "kg")
+print("Part des invendus des 10 premiers clients :", part_top10, "%")
+
+
+# Volume de commande par les 10 clients ayant le plus d'invendus
+top10 = invendus_client.sort_values(ascending=False).head(10)
+commandes_top10 = commandes[commandes["client_id"].isin(top10.index)]
+volume_top10 = commandes_top10["volume_kg"].sum()
+part_volume_top10 = (volume_top10 / volume_total) * 100
+
+print("\nPart du volume commande par les 10 clients :", part_volume_top10, "%")
+print("Part des invendus des 10 clients :", part_top10, "%")
+
+
+# Jointure entre les commandes et les clients
+donnees = commandes.merge(clients, on="client_id")
+
+# Analyse des invendus par type de client
+volume_type = donnees.groupby("type_client")["volume_kg"].sum()
+invendus_type = donnees.groupby("type_client")["invendu_kg"].sum()
+taux_type = (invendus_type / volume_type) * 100
+
+print("\nTAUX D'INVENDUS PAR TYPE DE CLIENT:")
+print(taux_type)
+
+
+# Graphique des invendus par type de client
+plt.bar(taux_type.index, taux_type)
+plt.title("Taux d'invendus par type de client")
+plt.xlabel("Type de client")
+plt.ylabel("Taux d'invendus (%)")
+plt.show()
