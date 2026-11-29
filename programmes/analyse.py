@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 clients = pd.read_csv("data/nettoyees/clients.csv")
 commandes = pd.read_csv("data/nettoyees/commandes.csv")
 
-
+# %%
 # Question 1
 volume_total = commandes["volume_kg"].sum()
 invendus_total = commandes["invendu_kg"].sum()
@@ -123,3 +123,51 @@ plt.bar(["10 taux les plus faibles", "10 taux les plus eleves"],[moyenne_bas10, 
 plt.title("Comparaison des taux d'invendus par client")
 plt.ylabel("Taux moyen d'invendus (%)")
 plt.show()
+
+
+
+
+
+
+
+
+
+# Question 2:
+clients_valides = pd.read_csv("data/nettoyees/clients_valides.csv")
+
+clients_valides["ca_semaine"] = clients_valides["panier_moyen_eur"] * clients_valides["commandes_par_semaine"]
+
+print("\nCHIFFRE D'AFFAIRES HEBDOMADAIRE:")
+print(clients_valides["ca_semaine"].describe())
+
+
+# Separation des clients
+P25 = clients_valides["ca_semaine"].quantile(0.25)
+P75 = clients_valides["ca_semaine"].quantile(0.75)
+petits_clients = clients_valides[clients_valides["ca_semaine"] <= P25]
+gros_clients = clients_valides[clients_valides["ca_semaine"] >= P75]
+
+print("\nNombre de petits clients :", petits_clients.shape[0])
+print("Nombre de gros clients :", gros_clients.shape[0])
+
+
+# Clients sans commandes
+clients_sans_commandes = clients_valides[clients_valides["commandes_par_semaine"] == 0]
+
+print("\nNombre de clients sans commandes :", clients_sans_commandes.shape[0])
+print(clients_sans_commandes[["client_id", "a_arrete"]])
+
+
+# Conservation des clients qui passent des commandes
+clients_actifs = clients_valides[clients_valides["commandes_par_semaine"] > 0]
+
+# Separation des clients
+P25 = clients_actifs["ca_semaine"].quantile(0.25)
+P75 = clients_actifs["ca_semaine"].quantile(0.75)
+petits_clients = clients_actifs[clients_actifs["ca_semaine"] <= P25]
+gros_clients = clients_actifs[clients_actifs["ca_semaine"] >= P75]
+
+print("\nNombre de petits clients :", petits_clients.shape[0])
+print("Nombre de gros clients :", gros_clients.shape[0])
+
+
