@@ -62,6 +62,14 @@ print("\nLES 10 CLIENTS AVEC LE TAUX D'INVENDUS LE PLUS ELEVE:")
 print(taux_client.sort_values(ascending=False).head(10))
 
 
+# Nombre de commandes des clients aux taux les plus eleves
+top10_taux = taux_client.sort_values(ascending=False).head(10)
+nb_commandes = commandes.groupby("client_id")["commande_id"].count()
+
+print("\nNOMBRE DE COMMANDES DES CLIENTS AUX TAUX LES PLUS ELEVES:")
+print(nb_commandes[top10_taux.index])
+
+
 # Part des invendus des 10 premiers clients par rapport au total
 invendus_top10 = invendus_client.sort_values(ascending=False).head(10).sum()
 part_top10 = (invendus_top10 / invendus_total) * 100
@@ -158,8 +166,9 @@ print("\nNombre de clients sans commandes :", clients_sans_commandes.shape[0])
 print(clients_sans_commandes[["client_id", "a_arrete"]])
 
 
-# Conservation des clients qui passent des commandes
+# Conservation des clients actifs qui passent des commandes
 clients_actifs = clients_valides[clients_valides["commandes_par_semaine"] > 0]
+clients_actifs = clients_actifs[clients_actifs["a_arrete"] == "non"]
 
 # Separation des clients
 P25 = clients_actifs["ca_semaine"].quantile(0.25)
