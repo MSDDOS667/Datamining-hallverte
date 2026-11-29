@@ -98,3 +98,28 @@ plt.title("Taux d'invendus par type de client")
 plt.xlabel("Type de client")
 plt.ylabel("Taux d'invendus (%)")
 plt.show()
+
+
+# Ecart entre les taux d'invendus des clients
+minimum_client = taux_client.min()
+maximum_client = taux_client.max()
+ecart_client = maximum_client - minimum_client
+
+print("\nTaux minimum :", minimum_client, "%")
+print("Taux maximum :", maximum_client, "%")
+print("Ecart :", ecart_client, "points de pourcentage")
+
+
+# Comparaison des 10 meilleurs et des 10 pires taux
+moyenne_top10 = taux_client.sort_values(ascending=False).head(10).mean()
+moyenne_bas10 = taux_client.sort_values(ascending=True).head(10).mean()
+
+print("\nMoyenne des 10 taux les plus eleves :", moyenne_top10, "%")
+print("Moyenne des 10 taux les plus faibles :", moyenne_bas10, "%")
+
+
+# Graphique comparatif
+plt.bar(["10 taux les plus faibles", "10 taux les plus eleves"],[moyenne_bas10, moyenne_top10])
+plt.title("Comparaison des taux d'invendus par client")
+plt.ylabel("Taux moyen d'invendus (%)")
+plt.show()
