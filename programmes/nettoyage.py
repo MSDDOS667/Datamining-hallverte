@@ -106,3 +106,13 @@ print("Identifiants commandes double :",
 print("\nVERIFICATION DE LA CORRESPONDANCE:")
 print("Commandes sans client correspondant :",
       (commandes["client_id"].isin(clients["client_id"]) == False).sum())
+
+
+# Donnees nettoyees
+clients.to_csv("data/nettoyees/clients.csv", index=False)
+commandes.to_csv("data/nettoyees/commandes.csv", index=False)
+
+# Donnees filtrees
+clients_valides.to_csv("data/nettoyees/clients_valides.csv", index=False)
+clients_types.to_csv("data/nettoyees/clients_types.csv", index=False)
+commandes_delais.to_csv("data/nettoyees/commandes_delais.csv", index=False)
