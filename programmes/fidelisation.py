@@ -1,4 +1,3 @@
-import numpy as np
 import pandas as pd
 from sklearn.metrics import make_scorer, precision_score
 from sklearn.model_selection import StratifiedKFold, cross_val_predict, cross_val_score
@@ -36,7 +35,8 @@ print(df.groupby(cible)[features].mean().round(2))
 # Pour chaque k, on calcule :
 # - Exactitude, Precision et Rappel moyens en validation croisee
 # - Precision du Top 30 global obtenu en reunissant les scores hors-echantillon
-#   (cross_val_predict) de l'ensemble des 250 clients avant de prendre les 30 premiers.
+#   (cross_val_predict) de l'ensemble des 250 clients et en appliquant le meme
+#   classement (proba_arret decroissante, puis panier_moyen_eur decroissant).
 
 cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 scorer_precision = make_scorer(precision_score, zero_division=0)
@@ -51,8 +51,14 @@ for k in [1, 3, 5, 7, 11, 15, 21, 31]:
 
     # Probabilites hors-echantillon sur les 250 clients (chaque client est note hors entrainement)
     probas_cv = cross_val_predict(modele, X, y, cv=cv, method="predict_proba")[:, 1]
-    ordre_top_n = np.argsort(-probas_cv)[:top_n]
-    precision_top_n = y.iloc[ordre_top_n].mean()
+    df_cv = df.copy()
+    df_cv["proba_arret"] = probas_cv
+    df_cv["arret_historique"] = y
+
+    top_30_cv = df_cv.sort_values(
+        by=["proba_arret", "panier_moyen_eur"], ascending=[False, False]
+    ).head(top_n)
+    precision_top_n = top_30_cv["arret_historique"].mean()
 
     print(
         f"k={k:2d} | Acc={acc_scores.mean():.3f} | "
@@ -64,17 +70,13 @@ for k in [1, 3, 5, 7, 11, 15, 21, 31]:
 # hors-echantillon (~50%) et rappel (~46.1%), limitant ainsi les appels inutiles.
 k_choisi = 3
 
-
-# Q6 (operationnel) : Selection des 30 clients ACTIFS a rappeler par mois
-# On entraine le modele retenu (k=3) sur tout l'historique, puis on filtre
-# uniquement les clients encore actifs (y == 0) pour cibler les rappels preventifs.
-
+# Q6 : Selection des 30 clients actifs a rappeler
+# Calcul des scores hors entrainement
 modele_final = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k_choisi))
-modele_final.fit(X, y)
 
 df_score = df.copy()
 df_score["arret_historique"] = y
-df_score["proba_arret"] = modele_final.predict_proba(X)[:, 1]
+df_score["proba_arret"] = cross_val_predict(modele_final, X, y, cv=cv, method="predict_proba")[:, 1]
 
 clients_actifs = df_score[df_score["arret_historique"] == 0].copy()
 top_30_actifs = clients_actifs.sort_values(
