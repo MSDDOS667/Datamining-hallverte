@@ -70,7 +70,7 @@ if cols_suivi_posteriori:
     print("  Normales :", normales[cols_suivi_posteriori].mean().round(2).to_dict())
     print("  Atypiques:", anomalies[cols_suivi_posteriori].mean().round(2).to_dict())
 
-cols_affichage = [c for c in ["commande_id", "produit", "mois", "prix_kg_eur", "volume_kg"] if c in df.columns]
+cols_affichage = [c for c in ["commande_id", "client_id", "produit", "mois", "prix_kg_eur", "volume_kg"] if c in df.columns]
 print("\nListe des commandes atypiques detectees :")
 print(anomalies[cols_affichage].to_string(index=False))
 
