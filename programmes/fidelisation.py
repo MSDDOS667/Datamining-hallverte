@@ -5,6 +5,7 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+
 chemin_fichier = "data/nettoyees/clients_valides.csv"
 df = pd.read_csv(chemin_fichier)
 
